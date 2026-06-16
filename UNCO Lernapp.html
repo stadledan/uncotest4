@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>UNCO – Verbuchen verstehen · Lern-App</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FBFBFD; --surface:#FFFFFF; --bg:#EDEEF3;
+    --ink:#15171C; --ink-soft:#5B606B; --ink-faint:#8A8F9A;
+    --line:#E4E5EC; --line-soft:#EEEFF3;
+    --soll:#234E9E;  --soll-bg:#EFF3FC;  --soll-line:#C9D8F2;
+    --haben:#A8560F; --haben-bg:#FBF3E8; --haben-line:#EDD8BC;
+    --trap:#B23A2E;  --trap-bg:#FBEEEC;
+    --ok:#2E6E4E;
+    --r:16px; --r-sm:11px;
+    --shadow:0 1px 2px rgba(20,23,28,.04), 0 8px 28px -14px rgba(20,23,28,.18);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth; scroll-padding-top:84px; -webkit-text-size-adjust:100%; text-size-adjust:100%;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Inter",system-ui,-apple-system,sans-serif;
+    font-size:16.5px; line-height:1.62; -webkit-font-smoothing:antialiased;
+    -webkit-tap-highlight-color:rgba(35,78,158,.12);
+  }
+  ::selection{background:#234E9E22;}
+  a{color:var(--soll); text-decoration:none;}
+
+  /* ---------- Shell ---------- */
+  .wrap{max-width:1200px; margin:0 auto; padding:0 22px; padding-left:max(22px,env(safe-area-inset-left)); padding-right:max(22px,env(safe-area-inset-right));
+        display:grid; grid-template-columns:236px minmax(0,1fr); gap:46px; align-items:start;}
+  /* ---------- Sidebar nav ---------- */
+  .nav{position:sticky; top:24px; align-self:start; padding-top:30px;}
+  .nav-brand{font-family:"Space Grotesk"; font-weight:700; font-size:1.16rem; letter-spacing:-.01em; margin:0 0 2px;}
+  .nav-sub{font-size:.8rem; color:var(--ink-faint); margin:0 0 18px;}
+  .nav a{display:flex; gap:10px; align-items:baseline; padding:7px 12px; border-radius:9px;
+         color:var(--ink-soft); font-size:.92rem; font-weight:500; line-height:1.3;
+         transition:background .15s, color .15s;}
+  .nav a .n{font-family:"JetBrains Mono"; font-size:.72rem; font-weight:700; color:var(--ink-faint); min-width:16px;}
+  .nav a:hover{background:#fff; color:var(--ink);}
+  .nav a.active{background:var(--soll); color:#fff;}
+  .nav a.active .n{color:#ffffffb0;}
+  .nav-div{height:1px; background:var(--line); margin:12px 8px;}
+
+  /* ---------- Hero ---------- */
+  .main{padding:30px 0 90px; min-width:0;}
+  .hero{background:var(--surface); border:1px solid var(--line); border-radius:22px;
+        padding:42px 40px 38px; box-shadow:var(--shadow); margin-bottom:38px; position:relative; overflow:hidden;}
+  .hero .eyebrow{font-family:"JetBrains Mono"; font-size:.74rem; letter-spacing:.16em; text-transform:uppercase;
+                 color:var(--soll); font-weight:700; margin:0 0 14px;}
+  .hero h1{font-family:"Space Grotesk"; font-weight:700; font-size:clamp(2rem,5vw,3.05rem);
+           line-height:1.04; letter-spacing:-.025em; margin:0 0 14px;}
+  .hero p{font-size:1.06rem; color:var(--ink-soft); max-width:46ch; margin:0 0 26px;}
+  .balance{display:flex; align-items:stretch; border:1px solid var(--line); border-radius:14px; overflow:hidden; max-width:430px;}
+  .balance > div{flex:1; padding:14px 18px;}
+  .balance .b-s{background:var(--soll-bg); border-right:2px solid var(--ink);}
+  .balance .b-h{background:var(--haben-bg);}
+  .balance .lbl{font-family:"JetBrains Mono"; font-weight:700; font-size:.74rem; letter-spacing:.14em; text-transform:uppercase;}
+  .balance .b-s .lbl{color:var(--soll);} .balance .b-h .lbl{color:var(--haben);}
+  .balance .desc{font-size:.84rem; color:var(--ink-soft); margin-top:3px;}
+  .hero .equals{text-align:center; font-family:"Space Grotesk"; font-weight:600; color:var(--ink-faint);
+                font-size:.92rem; margin-top:12px; max-width:430px;}
+
+  /* ---------- Sections ---------- */
+  .sec{background:var(--surface); border:1px solid var(--line); border-radius:var(--r);
+       padding:30px 34px 32px; box-shadow:var(--shadow); margin-bottom:26px;
+       opacity:0; transform:translateY(14px); transition:opacity .5s ease, transform .5s ease;}
+  .sec.in{opacity:1; transform:none;}
+  .sec-eyebrow{font-family:"JetBrains Mono"; font-size:.72rem; letter-spacing:.15em; text-transform:uppercase;
+               color:var(--soll); font-weight:700; margin:0 0 6px;}
+  .sec h2{font-family:"Space Grotesk"; font-weight:600; font-size:clamp(1.42rem,3vw,1.95rem);
+          letter-spacing:-.02em; line-height:1.12; margin:0 0 10px;}
+  .lead{font-size:1.04rem; color:var(--ink-soft); margin:0 0 22px; max-width:62ch;}
+  .sub{font-family:"Space Grotesk"; font-weight:600; font-size:1.04rem; margin:26px 0 10px; letter-spacing:-.01em;}
+  .sec p{margin:0 0 12px;}
+  .muted{color:var(--ink-soft);}
+
+  /* ---------- Ledger card (signature) ---------- */
+  .led{border:1px solid var(--line); border-radius:var(--r-sm); overflow:hidden; margin:6px 0 14px; background:#fff;}
+  .led-head{display:grid; grid-template-columns:1fr 1fr;}
+  .led-head span{font-family:"JetBrains Mono"; font-weight:700; font-size:.7rem; letter-spacing:.16em;
+                 text-transform:uppercase; padding:7px 16px;}
+  .led-head .h-s{color:var(--soll); background:var(--soll-bg);}
+  .led-head .h-h{color:var(--haben); background:var(--haben-bg); border-left:2px solid var(--ink);}
+  .led-body{display:grid; grid-template-columns:1fr 1fr; position:relative;}
+  .led-body::before{content:""; position:absolute; top:0; bottom:0; left:50%; width:2px; background:var(--ink); transform:translateX(-1px);}
+  .side{padding:11px 16px; display:flex; flex-direction:column; gap:7px; min-height:46px;}
+  .side.soll{background:#fff;} .side.haben{background:#fff;}
+  .ln{display:grid; grid-template-columns:auto 1fr auto; gap:9px; align-items:baseline;}
+  .kto{font-family:"JetBrains Mono"; font-weight:700; font-size:.82rem;}
+  .soll .kto{color:var(--soll);} .haben .kto{color:var(--haben);}
+  .desc2{font-size:.92rem; color:var(--ink); line-height:1.3;}
+  .amt{font-family:"JetBrains Mono"; font-weight:500; font-size:.82rem; color:var(--ink-soft); white-space:nowrap;}
+  .hint{font-size:.78rem; color:var(--ink-faint); font-style:italic;}
+  .led-cap{font-size:.82rem; color:var(--ink-faint); margin:-8px 0 16px; padding-left:2px;}
+
+  /* ---------- Merke / Trap ---------- */
+  .merke,.trap{border-radius:var(--r-sm); padding:13px 16px 13px 16px; margin:14px 0; font-size:.95rem;
+               border-left:3px solid; line-height:1.5;}
+  .merke{background:var(--soll-bg); border-color:var(--soll);}
+  .trap{background:var(--trap-bg); border-color:var(--trap);}
+  .merke b,.trap b{font-weight:600;}
+  .tag{font-family:"JetBrains Mono"; font-weight:700; font-size:.68rem; letter-spacing:.12em; text-transform:uppercase;
+       display:inline-block; margin-right:8px;}
+  .merke .tag{color:var(--soll);} .trap .tag{color:var(--trap);}
+
+  ul.clean{margin:6px 0 14px; padding-left:0; list-style:none;}
+  ul.clean li{position:relative; padding-left:22px; margin-bottom:7px;}
+  ul.clean li::before{content:"→"; position:absolute; left:0; color:var(--soll); font-weight:700;}
+
+  /* ---------- Exercise ---------- */
+  .ex{border:1.5px dashed var(--soll-line); border-radius:var(--r-sm); padding:16px 18px; margin:18px 0 4px; background:#FCFDFF;}
+  .ex-lbl{font-family:"JetBrains Mono"; font-weight:700; font-size:.7rem; letter-spacing:.13em; text-transform:uppercase;
+          color:var(--soll); margin:0 0 7px;}
+  .ex-task{font-size:.98rem; margin:0 0 14px;}
+  .reveal{font-family:"Space Grotesk"; font-weight:600; font-size:.92rem; cursor:pointer;
+          background:var(--ink); color:#fff; border:none; padding:9px 18px; border-radius:9px; transition:background .15s, transform .1s;}
+  .reveal:hover{background:#000;}
+  .reveal:active{transform:scale(.98);}
+  .reveal:focus-visible{outline:3px solid var(--soll-line); outline-offset:2px;}
+  .ex-sol{margin-top:16px; animation:fade .35s ease;}
+  .ex-sol[hidden]{display:none;}
+  .why{font-size:.9rem; color:var(--ink-soft); border-left:3px solid var(--ok); padding-left:12px; margin-top:6px;}
+  @keyframes fade{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;}}
+
+  /* ---------- Konten table ---------- */
+  .filter{width:100%; max-width:340px; padding:10px 14px; border:1px solid var(--line); border-radius:10px;
+          font-family:inherit; font-size:16px; margin-bottom:16px;}
+  .filter:focus-visible{outline:none; border-color:var(--soll);}
+  .ktab{width:100%; border-collapse:collapse; font-size:.92rem;}
+  .ktab th{text-align:left; font-family:"JetBrains Mono"; font-size:.7rem; letter-spacing:.1em; text-transform:uppercase;
+           color:var(--ink-faint); padding:6px 10px; border-bottom:2px solid var(--line);}
+  .ktab td{padding:7px 10px; border-bottom:1px solid var(--line-soft); vertical-align:top;}
+  .ktab td.kn{font-family:"JetBrains Mono"; font-weight:700; color:var(--soll); white-space:nowrap; width:96px;}
+  .ktab tr:hover td{background:var(--soll-bg);}
+  .ktab .grp td{background:var(--bg); font-weight:600; font-family:"Space Grotesk"; color:var(--ink); border-bottom:none; padding-top:14px;}
+
+  .endnote{text-align:center; color:var(--ink-soft); font-size:.95rem; margin-top:30px;}
+  .endnote b{color:var(--ink);}
+
+  /* ---------- Mobile ---------- */
+  @media (max-width:860px){
+    .wrap{display:block;}
+    .nav{position:sticky; top:0; z-index:50; padding:calc(10px + env(safe-area-inset-top)) 0 8px; margin:0 -22px; background:#EDEEF3ee;
+         -webkit-backdrop-filter:saturate(140%) blur(8px); backdrop-filter:saturate(140%) blur(8px); border-bottom:1px solid var(--line);}
+    .nav-brand,.nav-sub,.nav-div{display:none;}
+    .nav-scroll{display:flex; gap:7px; overflow-x:auto; padding:4px max(22px,env(safe-area-inset-right)) 4px max(22px,env(safe-area-inset-left)); -webkit-overflow-scrolling:touch; scrollbar-width:none;}
+    .nav-scroll::-webkit-scrollbar{display:none;}
+    .nav a{flex:0 0 auto; white-space:nowrap; background:#fff; padding:9px 15px;}
+    .nav a .n{display:none;}
+    .main{padding-top:18px; padding-bottom:calc(80px + env(safe-area-inset-bottom));}
+    .reveal{width:100%; min-height:46px;}
+    .ktab td.kn{width:auto; white-space:normal;}
+    .hero{padding:30px 22px;} .sec{padding:24px 20px 26px;}
+    .hero h1{font-size:1.95rem;}
+    .main{overflow-x:hidden;}
+    .ktab,.lst{display:block; width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch;}
+    .led-body, .led-head{font-size:.95rem;}
+    .side{padding:10px 11px;}
+    .ln{grid-template-columns:auto 1fr; }
+    .amt{grid-column:1 / -1; text-align:right; margin-top:-3px;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto;}
+    .sec{opacity:1; transform:none; transition:none;}
+    .ex-sol{animation:none;}
+  }
+</style>
+<noscript><style>.sec{opacity:1;transform:none;}</style></noscript>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- NAV -->
+  <aside class="nav">
+    <p class="nav-brand">UNCO · Verbuchen</p>
+    <p class="nav-sub">Verbuchen · alle Testthemen</p>
+    <div class="nav-scroll">
+      <a href="#start"><span class="n">★</span>Prinzip</a>
+      <a href="#t1"><span class="n">1</span>Einkauf &amp; Verkauf</a>
+      <a href="#t2"><span class="n">2</span>Anlagenkauf</a>
+      <a href="#t3"><span class="n">3</span>Bezugs- &amp; Versand</a>
+      <a href="#t4"><span class="n">4</span>Rabatte</a>
+      <a href="#gut"><span class="n">G</span>Gutschrift &amp; Rücksendung</a>
+      <a href="#t5"><span class="n">5</span>Rechnungsausgleich</a>
+      <a href="#t6"><span class="n">6</span>Bankbewegungen</a>
+      <a href="#t7"><span class="n">7</span>Steuern &amp; KU</a>
+      <a href="#t8"><span class="n">8</span>KFZ-Kosten</a>
+      <a href="#t9"><span class="n">9</span>Sonstiges Material</a>
+      <a href="#t10"><span class="n">10</span>Erzeugungsbetrieb</a>
+      <a href="#t11"><span class="n">11</span>Auslandsgeschäfte</a>
+      <a href="#t12"><span class="n">12</span>Gehaltsabrechnung</a>
+      <div class="nav-div"></div>
+      <a href="#konten"><span class="n">#</span>Konten-Spickzettel</a>
+      <a href="#fallen"><span class="n">!</span>Stolperfallen</a>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- HERO -->
+    <section class="hero" id="start">
+      <p class="eyebrow">Doppelte Buchführung · HAK II</p>
+      <h1>Jede Buchung hat zwei Seiten.</h1>
+      <p>Verbuchen ist kein Auswendiglernen — es ist <b>ein Muster</b>. Wer es einmal sieht, bucht alles: Wareneinkauf, Pkw, Skonto, Export. Hier ist jedes Testthema erklärt, mit Buchungssatz zum Merken und einer Übung zum Selberprobieren.</p>
+      <div class="balance">
+        <div class="b-s"><div class="lbl">Soll</div><div class="desc">links · wohin der Wert geht (Empfang)</div></div>
+        <div class="b-h"><div class="lbl">Haben</div><div class="desc">rechts · woher der Wert kommt (Herkunft)</div></div>
+      </div>
+      <p class="equals">Soll-Summe = Haben-Summe — immer. Das ist deine Kontrolle bei <em>jeder</em> Aufgabe.</p>
+    </section>
+
+    <!-- T0 USt -->
+    <section class="sec" id="ust">
+      <p class="sec-eyebrow">Fundament</p>
+      <h2>Die Umsatzsteuer-Logik</h2>
+      <p class="lead">90 % aller Buchungen drehen sich um die USt. Verstehst du diese eine Sache, ist der Rest fast geschenkt.</p>
+      <ul class="clean">
+        <li>Beim <b>Einkauf</b> zahlst du <b>Vorsteuer (2500)</b> — die holst du dir vom Finanzamt zurück (dein Guthaben). Sie steht im <b style="color:var(--soll)">Soll</b>.</li>
+        <li>Beim <b>Verkauf</b> kassierst du <b>Umsatzsteuer (3500)</b> — die schuldest du dem Finanzamt. Sie steht im <b style="color:var(--haben)">Haben</b>.</li>
+        <li><b>Netto + USt = Brutto.</b> Normalsatz 20 %, ermäßigt 10 % oder 13 %.</li>
+      </ul>
+      <div class="merke"><span class="tag">Zahllast</span> Am Quartalsende: <b>USt − Vorsteuer = Zahllast</b>. Buchung: <b>3520 USt-Zahllast</b> an <b>2800 Bank</b>. Ist die Vorsteuer größer → Guthaben (Forderung Finanzamt).</div>
+    </section>
+
+    <!-- T1 -->
+    <section class="sec" id="t1">
+      <p class="sec-eyebrow">Thema 1 von 12</p>
+      <h2>Einkauf &amp; Verkauf von Waren</h2>
+      <p class="lead">Der Klassiker. Ware rein = Aufwand (5000), Ware raus = Erlös (4000). Die USt läuft immer mit.</p>
+
+      <div class="sub">Einkauf auf Ziel</div>
+      <div class="led">
+        <div class="led-head"><span class="h-s">Soll</span><span class="h-h">Haben</span></div>
+        <div class="led-body">
+          <div class="side soll">
+            <div class="ln"><span class="kto">5000</span><span class="desc2">HW-Einsatz</span><span class="amt hint">netto</span></div>
+            <div class="ln"><span class="kto">2500</span><span class="desc2">Vorsteuer</span><span class="amt hint">USt</span></div>
+          </div>
+          <div class="side haben">
+            <div class="ln"><span class="kto">33..</span><span class="desc2">Lieferantenkonto</span><span class="amt hint">brutto</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub">Verkauf auf Ziel</div>
+      <div class="led">
+        <div class="led-head"><span class="h-s">Soll</span><span class="h-h">Haben</span></div>
+        <div class="led-body">
+          <div class="side soll">
+            <div class="ln"><span class="kto">20..</span><span class="desc2">Kundenkonto</span><span class="amt hint">brutto</span></div>
+          </div>
+          <div class="side haben">
+            <div class="ln"><span class="kto">4000</span><span class="desc2">HW-Erlöse</span><span class="amt hint">netto</span></div>
+            <div class="ln"><span class="kto">3500</span><span class="desc2">Umsatzsteuer</span><span class="amt hint">USt</span></div>
+          </div>
+        </div>
+      </div>
+      <p class="led-cap">Bar statt Ziel? Dann 2700 Kassa, bei Banküberweisung 2800 Bank.</p>
+
+      <div class="merke"><span class="tag">Rücksendung &amp; Privat</span>
+        <b>Warenrücksendung = Buchung umdrehen.</b> Rücksendung an Lieferant: 33.. / 5000, 2500. Rücksendung vom Kunden: <b>4000 HW-Erlöse</b>, 3500 / 20.. — Details in der Sektion „Gutschrift &amp; Rücksendung".<br>
+        <b>Privatentnahme</b> (Chef nimmt Ware): 9600 Privat / 4900 Eigenverbrauch, 3500 USt.</div>
+
+      <div class="ex">
+        <p class="ex-lbl">Übung</p>
+        <p class="ex-task">Verkauf von Gartenmöbeln um <b>€ 8.700 netto + 20 % USt</b> auf Ziel an Kunde 20351.</p>
+        <button class="reveal">Lösung zeigen</button>
+        <div class="ex-sol" hidden>
+          <div class="led">
+            <div class="led-head"><span class="h-s">Soll</span><span class="h-h">Haben</span></div>
+            <div class="led-body">
+              <div class="side soll"><div class="ln"><span class="kto">20351</span><span class="desc2">Kunde</span><span class="amt">10.440,00</span></div></div>
+              <div class="side haben">
+                <div class="ln"><span class="kto">4000</span><span class="desc2">HW-Erlöse</span><span class="amt">8.700,00</span></div>
+                <div class="ln"><span class="kto">3500</span><span class="desc2">Umsatzsteuer</span><span class="amt">1.740,00</span></div>
+              </div>
+            </div>
+          </div>
+          <p class="why">8.700 × 20 % = 1.740 USt → Brutto 10.440. Kunde im Soll (er schuldet dir das Brutto).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- T2 -->
+    <section class="sec" id="t2">
+      <p class="sec-eyebrow">Thema 2 von 12</p>
+      <h2>Anlagenkauf</h2>
+      <p class="lead">Anlage = länger als 1 Jahr nutzbar → Kontenklasse 0 (z. B. 0400 Maschinen, 0600 Betriebs- &amp; Geschäftsausstattung, 0620 EDV, 0630 Pkw/Kombi, 0640 Lkw).</p>
+
+      <div class="sub">Normaler Anlagenkauf</div>
+      <div class="led">
+        <div class="led-head"><span class="h-s">Soll</span><span class="h-h">Haben</span></div>
+        <div class="led-body">
+          <div class="side soll">
+            <div class="ln"><span class="kto">0600</span><span class="desc2">Betriebs- &amp; Gesch.ausst.</span><span class="amt hint">netto</span></div>
+            <div class="ln"><span class="kto">2500</span><span class="desc2">Vorsteuer</span><span class="amt hint">USt</span></div>
+          </div>
+          <div class="side haben">
+            <div class="ln"><span class="kto">33..</span><span class="desc2">Lieferant / 2800 Bank</span><span class="amt hint">brutto</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="trap"><span class="tag">Stolperfalle Pkw</span> <b>Pkw, Kombi &amp; Motorrad = KEIN Vorsteuerabzug!</b> Die ganze Rechnung (brutto) kommt aufs Anlagenkonto 0630. Nur <b>Elektro-Pkw/-Kombi</b> (0 g CO₂) bis 40.000 € dürfen die Vorsteuer abziehen.</div>
+
+      <div class="merke"><span class="tag">GWG &amp; Bezugskosten</span>
+        <b>GWG</b> (geringwertig, bis 1.000 € netto): sofort als Aufwand → 7060 Abschreibungen GWG + 2500 / 33... <br>
+        <b>Bezugskosten</b> (z. B. Lieferung der Maschine) erhöhen den Anschaffungswert → gehen <b>aufs selbe Anlagenkonto</b>, nicht extra.</div>
+
+      <div class="ex">
+        <p class="ex-lbl">Übung</p>
+        <p class="ex-task">Kauf eines <b>Pkw um € 26.500</b> (Listenpreis inkl. USt) auf Ziel beim Händler 33999.</p>
+        <button class="reveal">Lösung zeigen</button>
+        <div class="ex-sol" hidden>
+          <div class="led">
+            <div class="led-head"><span class="h-s">Soll</span><span class="h-h">Haben</span></div>
+            <div class="led-body">
+              <div class="side soll"><div class="ln"><span class="kto">0630</span><span class="desc2">Pkw und Kombis</span><span class="amt">26.500,00</span></div></div>
+              <div class="side haben"><div class="ln"><span class="kto">33999</span><span class="desc2">Lieferant</span><span class="amt">26.500,00</span></div></div>
+            </div>
+          </div>
+          <p class="why">Pkw → keine Vorsteuer. Der volle Bruttobetrag steht auf 0630. Keine Zeile „2500 Vorsteuer“!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- T3 -->
+    <section class="sec" id="t3">
+      <p class="sec-eyebrow">Thema 3 von 12</p>
+      <h2>Bezugs- &amp; Versandkosten</h2>
+      <p class="lead">Transportkosten — der Unterschied liegt nur in der Richtung.</p>
+      <div class="merke"><span class="tag">Eselsbrücke</span> <b>BEZUGS</b>kosten = beim <b>EIN</b>kauf (Ware kommt zu dir). <b>VERSAND</b>kosten = beim <b>VER</b>kauf (Ware geht zum Kunden).</div>
+
+      <div class="sub">Bezugskosten (Einkauf) → auf 5000, erhöhen den Einstandspreis</div>
+      <div class="led">
+        <div class="led-head"><span class="h-s">Soll</span><span class="h-h">Haben</span></div>
+        <div class="led-body">
+          <div class="side soll">
+            <div class="ln"><span class="kto">5000</span><span class="desc2">HW-Einsatz</span><span class="amt hint">Fracht netto</span></div>
+            <div class="ln"><span class="kto">2500</span><span class="desc2">Vorsteuer</span><span class="amt hint">USt</span></div>
+          </div>
+          <div class="side haben"><div class="ln"><span class="kto">33..</span><span class="desc2">Spedition / 2800 Bank</span><span class="amt hint">brutto</span></div></div>
+        </div>
+      </div>
+      <p class="led-cap">Einstandspreis = Einkaufspreis netto + Bezugskosten netto.</p>
+
+      <div class="sub">Versandkosten (Verkauf) → eigenes Aufwandskonto</div>
+      <div class="led">
+        <div class="led-head"><span class="h-s">Soll</span><span class="h-h">Haben</span></div>
+        <div class="led-body">
+          <div class="side soll">
+            <div class="ln"><span class="kto">7300</span><span class="desc2">Ausgangsfrachten <span class="hint">(7310 Paketgeb.)</span></span><span class="amt hint">netto</span></div>
+            <div class="ln"><span class="kto">2500</span><span class="desc2">Vorsteuer</span><span class="amt hint">USt</span></div>
+          </div>
+          <div class="side haben"><div class="ln"><span class="kto">33..</span><span class="desc2">Spedition / 2800 Bank</span><span class="amt hint">brutto</span></div></div>
+        </div>
+      </div>
+      <div class="trap"><span class="tag">Export-Fracht</span> Transport ins Drittland ist steuerfrei → <b>7301 Ausgangsfrachten 0 %</b> (keine Vorsteuer)!</div>
+
+      <div class="ex">
+        <p class="ex-lbl">Übung</p>
+        <p class="ex-task">Eingangsrechnung der Spedition Reicholt (33142) für <b>gekaufte Ware</b>: € 746 + 20 % USt.</p>
+        <button class="reveal">Lösung zeigen</button>
+        <div class="ex-sol" hidden>
+          <div class="led">
+            <div class="led-head"><span class="h-s">Soll</span><span class="h-h">Haben</span></div>
+            <div class="led-body">
+              <div class="side soll">
+                <div class="ln"><span class="kto">5000</span><span class="desc2">HW-Einsatz</span><span class="amt">746,00</span></div>
+                <div class="ln"><span class="kto">2500</span><span class="desc2">Vorsteuer</span><span class="amt">149,20</span></div>
+              </div>
+              <div class="side haben"><div class="ln"><span class="kto">33142</span><span class="desc2">Spedition Reicholt</span><span class="amt">895,20</span></div></div>
+            </div>
+          </div>
+          <p class="why">Fracht für <em>gekaufte</em> Ware = Bezugskosten → direkt auf 5000 HW-Einsatz (nicht 7300!).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- T4 -->
+    <section class="sec" id="t4">
+      <p class="sec-eyebrow">Thema 4 von 12</p>
+      <h2>Rabatte</h2>
+      <p class="lead">Nur der <b>Zeitpunkt</b> entscheidet, ob du buchst.</p>
+      <div class="merke"><span class="tag">Regel</span> <b>Sofort gewährter Rabatt</b> wird NICHT gebucht — du buchst gleich den verminderten Betrag. <b>Nachträglicher Rabatt</b> (Gutschrift) wird gebucht.</div>
+
+      <div class="sub">Nachträglicher Rabatt vom Lieferanten (du kaufst) — Einkauf umdrehen</div>
+      <div class="led">
+        <div class="led-head"><span class="h-s">Soll</span><span class="h-h">Haben</span></div>
+        <div class="led-body">
+          <div class="side soll"><div class="ln"><span class="kto">33..</span><span class="desc2">Lieferantenkonto</span><span class="amt hint">brutto</span></div></div>
+          <div class="side haben">
+            <div class="ln"><span class="kto">5000</span><span class="desc2">HW-Einsatz</span><span class="amt hint">netto</span></div>
+            <div class="ln"><span class="kto">2500</span><span class="desc2">Vorsteuer</span><span class="amt hint">USt</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub">Nachträglicher Rabatt an Kunden (du verkaufst)</div>
+      <div class="led">
+        <div class="led-head"><span class="h-s">Soll</span><span class="h-h">Haben</span></div>
+        <div class="led-body">
+          <div class="side soll">
+            <div class="ln"><span class="kto">4400</span><span class="desc2">Erlösberichtigungen</span><span class="amt hint">netto</span></div>
+            <div class="ln"><span class="kto">3500</span><span class="desc2">Umsatzsteuer</span><span class="amt hint">USt</span></div>
+          </div>
+          <div class="side haben"><div class="ln"><span class="kto">20..</span><span class="desc2">Kundenkonto</span><span class="amt hint">brutto</span></div></div>
+        </div>
+      </div>
+
+      <div class="ex">
+        <p class="ex-lbl">Übung</p>
+        <p class="ex-task">Du gewährst Kunde 20092 nachträglich einen Preisnachlass von <b>€ 500 netto + 20 % USt</b> (Gutschrift).</p>
+        <button class="reveal">Lösung zeigen</button>
+        <div class="ex-sol" hidden>
+          <div class="led">
+            <div class="led-head"><span class="h-s">Soll</span><span class="h-h">Haben</span></div>
+            <div class="led-body">
+              <div class="side soll">
+                <div class="ln"><span class="kto">4400</span><span class="desc2">Erlösberichtigungen</span><span class="amt">500,00</span></div>
+                <div class="ln"><span class="kto">3500</span><span class="desc2">Umsatzsteuer</span><span class="amt">100,00</span></div>
+              </div>
+              <div class="side haben"><div class="ln"><span class="kto">20092</span><span class="desc2">Karl Auer</span><span class="amt">600,00</span></div></div>
+            </div>
+          </div>
+          <p class="why">Ein Verkauf, der rückgängig gemacht wird, mindert deinen Erlös → Erlösberichtigung. USt ebenfalls korrigieren.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- GUTSCHRIFT & RÜCKSENDUNG -->
+    <section class="sec" id="gut">
+      <p class="sec-eyebrow">Schweres Thema · genau lesen</p>
+      <h2>Gutschrift &amp; Rücksendung</h2>
+      <p class="lead">Die Falle: <b>4000 oder 4400?</b> Es hängt nur an einer Frage — <b>kommt die Ware zurück oder nicht?</b></p>
+
+      <div class="merke"><span class="tag">Die eine Regel</span>
+        <b>Ware kommt zurück</b> (Rücksendung) → <b>4000 HW-Erlöse</b>: der Verkauf wird rückgängig gemacht.<br>
+        <b>Ware bleibt</b>, nur Preisnachlass / Mangel / Skonto → <b>4400 Erlösberichtigungen</b>.</div>
+
+      <div class="sub">1 · Kunde schickt Ware zurück → wir stellen eine Gutschrift</div>
+      <p class="led-cap">Verkauf umdrehen: Erlös (4000) und USt (3500) gehen wieder weg, das Kundenkonto wird entlastet.</p>
+      <div class="led">
+        <div class="led-head"><span class="h-s">Soll</span><span class="h-h">Haben</span></div>
+        <div class="led-body">
+          <div class="side soll">
+            <div class="ln"><span class="kto">4000</span><span class="desc2">HW-Erlöse</span><span class="amt hint">netto</span></div>
+            <div class="ln"><span class="kto">3500</span><span class="desc2">Umsatzsteuer</span><span class="amt hint">USt</span></div>
+          </div>
+          <div class="side haben"><div class="ln"><span class="kto">20..</span><span class="desc2">Kundenkonto</span><span class="amt hint">brutto</span></div></div>
+        </div>
+      </div>
+
+      <div class="sub">2 · Wir schicken Ware an den Lieferanten zurück → wir bekommen eine Gutschrift</div>
+      <p class="led-cap">Einkauf umdrehen: Wareneinsatz (5000) und Vorsteuer (2500) gehen wieder weg, das Lieferantenkonto wird entlastet.</p>
+      <div class="led">
+        <div class="led-head"><span class="h-s">Soll</span><span class="h-h">Haben</span></div>
+        <div class="led-body">
+          <div class="side soll"><div class="ln"><span class="kto">33..</span><span class="desc2">Lieferantenkonto</span><span class="amt hint">brutto</span></div></div>
+          <div class="side haben">
+            <div class="ln"><span class="kto">5000</span><span class="desc2">HW-Einsatz</span><span class="amt hint">netto</span></div>
+            <div class="ln"><span class="kto">2500</span><span class="desc2">Vorsteuer</span><span class="amt hint">USt</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="trap"><span class="tag">4000 ↔ 4400</span>
+        <b>Nur Preisnachlass ohne Rückgabe</b> (z. B. „wegen Mangel 100 € Nachlass, Ware behalten") → <b>4400</b>. Auch <b>Skonto</b> ist eine Erlösberichtigung → 4400. Erst wenn die <b>Ware physisch zurückkommt</b>, ist es <b>4000</b>. Auf der <b>Einkaufsseite</b> gibt es kein 4400 — da drehst du immer über 5000 + 2500 um.</div>
+
+      <div class="merke"><span class="tag">Personenkonten</span> Kunde &amp; Lieferant immer über ihr eigenes Konto: Lieferant <b>33xxx</b> (z. B. 33001 Huber GmbH), Kunde <b>20xxx</b> (z. B. 20010 Maier Felix).</div>
+
+      <div class="ex">
+        <p class="ex-lbl">Übung 1 — Ware kommt zurück</p>
+        <p class="ex-task">Kunde <b>20010 Maier Felix</b> sendet Waren zurück: <b>1.000 netto + 20 % USt</b>. Wir stellen eine Gutschrift.</p>
+        <button class="reveal">Lösung zeigen</button>
+        <div class="ex-sol" hidden>
+          <div class="led">
+            <div class="led-head"><span class="h-s">Soll</span><span class="h-h">Haben</span></div>
+            <div class="led-body">
+              <div class="side soll">
+                <div class="ln"><span class="kto">4000</span><span class="desc2">HW-Erlöse</span><span class="amt">1.000,00</span></div>
+                <div class="ln"><span class="kto">3500</span><span class="desc2">Umsatzsteuer</span><span class="amt">200,00</span></div>
+              </div>
+              <div class="side haben"><div class="ln"><span class="kto">20010</span><span class="desc2">Maier Felix</span><span class="amt">1.200,00</span></div></div>
+            </div>
+          </div>
+          <p class="why">Die Ware kommt zurück → der Verkauf wird rückgängig gemacht über <b>4000</b> (nicht 4400!). USt mitkorrigieren. Soll 1.200 = Haben 1.200. ✓</p>
+        </div>
+      </div>
+
+      <div class="ex">
+        <p class="ex-lbl">Übung 2 — aufgepasst, Ware bleibt</p>
+        <p class="ex-task">Kunde <b>20011 Brandner Industrie GmbH</b> reklamiert einen Mangel; du gewährst <b>200 netto + 20 % USt</b> Nachlass — die Ware <b>behält</b> der Kunde.</p>
+        <button class="reveal">Lösung zeigen</button>
+        <div class="ex-sol" hidden>
+          <div class="led">
+            <div class="led-head"><span class="h-s">Soll</span><span class="h-h">Haben</span></div>
+            <div class="led-body">
+              <div class="side soll">
+                <div class="ln"><span class="kto">4400</span><span class="desc2">Erlösberichtigungen</span><span class="amt">200,00</span></div>
+                <div class="ln"><span class="kto">3500</span><span class="desc2">Umsatzsteuer</span><span class="amt">40,00</span></div>
+              </div>
+              <div class="side haben"><div class="ln"><span class="kto">20011</span><span class="desc2">Brandner Industrie GmbH</span><span class="amt">240,00</span></div></div>
+            </div>
+          </div>
+          <p class="why">Hier kommt KEINE Ware zurück, nur eine Erlösminderung → <b>4400</b> (nicht 4000). Wäre die Ware zurückgekommen, dann 4000.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- T5 -->
+    <section class="sec" id="t5">
+      <p class="sec-eyebrow">Thema 5 von 12</p>
+      <h2>Rechnungsausgleich &amp; Skonto</h2>
+      <p class="lead">Zahlen ist einfach. Der Skonto ist der Teil, wo Punkte verloren gehen — schauen wir uns genau an.</p>
+
+      <div class="sub">Einfache Zahlung</div>
+      <ul class="clean">
+        <li>Lieferant zahlen: <b>33.. / 2800 Bank</b></li>
+        <li>Kunde zahlt: <b>2800 Bank / 20..</b></li>
+      </ul>
+
+      <div class="sub">Mit Skonto — Beispiel: Kunde zahlt mit Abzug</div>
+      <div class="led">
+        <div class="led-head"><span class="h-s">Soll</span><span class="h-h">Haben</span></div>
+        <div class="led-body">
+          <div class="side soll">
+            <div class="ln"><span class="kto">2800</span><span class="desc2">Bank</span><span class="amt hint">Eingang</span></div>
+            <div class="ln"><span class="kto">4400</span><span class="desc2">Kundenskonti</span><span class="amt hint">Skonto netto</span></div>
+            <div class="ln"><span class="kto">3500</span><span class="desc2">Umsatzsteuer</span><span class="amt hint">Skonto-USt</span></div>
+          </div>
+          <div class="side haben"><div class="ln"><span class="kto">20..</span><span class="desc2">Kundenkonto</span><span class="amt hint">voller Betrag</span></div></div>
+        </div>
+      </div>
+      <p class="led-cap">Wir ziehen Skonto (Lieferant zahlen): 33.. / 2800 Bank, <b>5800 Lieferskonti</b> (netto), 2500 Vorsteuer.</p>
+
+      <div class="merke"><span class="tag">Skonto-Trick</span> Skonto verkleinert immer <b>zwei</b> Dinge: den Warenwert (5800 bzw. 4400) <b>und</b> die Steuer (2500 bzw. 3500). Vergiss die Steuerkorrektur nicht!</div>
+      <div class="merke"><span class="tag">Ohne USt</span> <b>Mahnspesen &amp; Verzugszinsen</b> haben keine USt. Mahnspesen: Einkauf 8321 / 33.. · Verkauf 20.. / 4890. Verzugszinsen: Einkauf 8320 / 33.. · Verkauf 20.. / 8055.<br><b>Kartenzahlung:</b> du zahlst per Kreditkarte → …Aufwand + 2500 / <b>3180 Verb. Kreditkarte</b> (Debitkarte: 3190). Ausgleich: 3180 / 2800 Bank.</div>
+
+      <div class="ex">
+        <p class="ex-lbl">Übung</p>
+        <p class="ex-task">Kunde 20.. begleicht eine Rechnung über <b>€ 1.200 brutto</b> und zieht <b>3 % Skonto</b> ab (Banküberweisung).</p>
+        <button class="reveal">Lösung zeigen</button>
+        <div class="ex-sol" hidden>
+          <div class="led">
+            <div class="led-head"><span class="h-s">Soll</span><span class="h-h">Haben</span></div>
+            <div class="led-body">
+              <div class="side soll">
+                <div class="ln"><span class="kto">2800</span><span class="desc2">Bank</span><span class="amt">1.164,00</span></div>
+                <div class="ln"><span class="kto">4400</span><span class="desc2">Kundenskonti</span><span class="amt">30,00</span></div>
+                <div class="ln"><span class="kto">3500</span><span class="desc2">Umsatzsteuer</span><span class="amt">6,00</span></div>
+              </div>
+              <div class="side haben"><div class="ln"><span class="kto">20..</span><span class="desc2">Kunde</span><span class="amt">1.200,00</span></div></div>
+            </div>
+          </div>
+          <p class="why">3 % von 1.200 = 36 Skonto brutto → 30 netto + 6 USt. Bank bekommt nur 1.164, der Rest ist Skonto + Steuerkorrektur. Soll-Summe 1.200 = Haben 1.200. ✓</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- T6 -->
+    <section class="sec" id="t6">
+      <p class="sec-eyebrow">Thema 6 von 12</p>
+      <h2>Besondere Bankbewegungen</h2>
+      <p class="lead">Geld zwischen Kassa und Bank, plus die Posten der Bank-Abschlussrechnung.</p>
+      <div class="merke"><span class="tag">Geld Kassa → Bank</span> Läuft über das Zwischenkonto <b>2870 Barverkehr mit Banken</b>: erst 2870 / 2700 Kassa, dann 2800 Bank / 2870.</div>
+
+      <div class="sub">Bank-Abschlussposten (vierteljährlich)</div>
+      <ul class="clean">
+        <li><b>Habenzinsen</b> (Guthaben): 2800 Bank / <b>8050</b> Zinsenerträge aus Bankguthaben</li>
+        <li><b>KESt</b> (25 % auf Habenzinsen): <b>9600 Privat</b> / 2800 Bank</li>
+        <li><b>Sollzinsen</b> (Konto überzogen): <b>8310</b> Zinsenaufwand für Bankkredite / 2800 Bank</li>
+        <li><b>Spesen &amp; Gebühren</b>: <b>7790</b> Spesen des Geldverkehrs / 2800 Bank</li>
+      </ul>
+
+      <div class="ex">
+        <p class="ex-lbl">Übung</p>
+        <p class="ex-task">Bank-Abschluss: Habenzinsen <b>€ 12,60</b>, darauf <b>25 % KESt</b>, dazu Spesen <b>€ 42,80</b>.</p>
+        <button class="reveal">Lösung zeigen</button>
+        <div class="ex-sol" hidden>
+          <div class="led">
+            <div class="led-head"><span class="h-s">Soll</span><span class="h-h">Haben</span></div>
+            <div class="led-body">
+              <div class="side soll">
+                <div class="ln"><span class="kto">2800</span><span class="desc2">Bank</span><span class="amt">12,60</span></div>
+                <div class="ln"><span class="kto">9600</span><span class="desc2">Privat (KESt)</span><span class="amt">3,15</span></div>
+                <div class="ln"><span class="kto">7790</span><span class="desc2">Spesen Geldverkehr</span><span class="amt">42,80</span></div>
+              </div>
+              <div class="side haben">
+                <div class="ln"><span class="kto">8050</span><span class="desc2">Zinsenerträge</span><span class="amt">12,60</span></div>
+                <div class="ln"><span class="kto">2800</span><span class="desc2">Bank</span><span class="amt">3,15</span></div>
+                <div class="ln"><span class="kto">2800</span><span class="desc2">Bank</span><span class="amt">42,80</span></div>
+              </div>
+            </div>
+          </div>
+          <p class="why">3 getrennte Buchungen. KESt 12,60 × 25 % = 3,15 — die zahlt der Unternehmer privat (9600). Spesen mindern das Bankkonto.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- T7 -->
+    <section class="sec" id="t7">
+      <p class="sec-eyebrow">Thema 7 von 12</p>
+      <h2>Steuern &amp; Kammerumlage</h2>
+      <p class="lead">Es gibt <b>4 Arten</b> von Steuern — jede wird anders gebucht. Das ist der ganze Trick.</p>
+      <ul class="clean">
+        <li><b>Betriebssteuer</b> (Aufwand): <b>7100 Grundsteuer</b> / 2800 Bank · auch Kommunalsteuer, Dienstgeberbeitrag (6600/6660)</li>
+        <li><b>Privatsteuer</b> (Einkommensteuer, KESt): <b>9600 Privat</b> (9610 Privatsteuern) / 2800 Bank</li>
+        <li><b>Durchlaufsteuer</b>: USt-Zahllast <b>3520</b> / 2800 · Lohnsteuer <b>3540 Verb. Finanzamt</b> / 2800</li>
+        <li><b>Aktivierungspflichtig</b> (erhöht den Anschaffungswert): Grunderwerbsteuer <b>0200</b> / 2800 · NoVA <b>0630</b> / 2800</li>
+      </ul>
+      <div class="merke"><span class="tag">Kammerumlage (KU 1)</span> 3 % der Vorsteuer-Summe, vierteljährlich, Konto <b>7780</b>. 1.–3. Quartal: 7780 / 2800 Bank. 4. Quartal (am Jahresende): 7780 / 3540 Verb. Finanzamt. Zahlung 4. Quartal bis 15. Feb.: 3540 / 2800 Bank.</div>
+
+      <div class="ex">
+        <p class="ex-lbl">Übung</p>
+        <p class="ex-task">Eine Überweisung ans Finanzamt enthält die <b>USt-Zahllast € 543</b> und die <b>Kammerumlage € 179</b> (gesamt € 722,15… runden wir auf die Beträge).</p>
+        <button class="reveal">Lösung zeigen</button>
+        <div class="ex-sol" hidden>
+          <div class="led">
+            <div class="led-head"><span class="h-s">Soll</span><span class="h-h">Haben</span></div>
+            <div class="led-body">
+              <div class="side soll">
+                <div class="ln"><span class="kto">3520</span><span class="desc2">USt-Zahllast</span><span class="amt">543,00</span></div>
+                <div class="ln"><span class="kto">7780</span><span class="desc2">Kammerumlage</span><span class="amt">179,00</span></div>
+              </div>
+              <div class="side haben"><div class="ln"><span class="kto">2800</span><span class="desc2">Bank</span><span class="amt">722,00</span></div></div>
+            </div>
+          </div>
+          <p class="why">USt-Zahllast = Durchlaufsteuer (3520), Kammerumlage = Betriebssteuer/Aufwand (7780). Beide gehen vom Bankkonto weg.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- T8 -->
+    <section class="sec" id="t8">
+      <p class="sec-eyebrow">Thema 8 von 12</p>
+      <h2>KFZ-Betriebskosten</h2>
+      <p class="lead">Treibstoff, Service, Reparatur, Vignette, Versicherung. Hier kommt die Pkw-Regel ein zweites Mal.</p>
+      <div class="trap"><span class="tag">Pkw-Regel, again</span> <b>Pkw/Kombi (Benzin/Diesel) = kein Vorsteuerabzug</b> → alles brutto auf <b>7320</b>. <b>Lkw</b> (und Elektro-Pkw) = mit Vorsteuer auf <b>7330</b>.</div>
+      <div class="led">
+        <div class="led-head"><span class="h-s">Soll</span><span class="h-h">Haben</span></div>
+        <div class="led-body">
+          <div class="side soll">
+            <div class="ln"><span class="kto">7320</span><span class="desc2">Pkw-/Kombi-Betriebsaufwand</span><span class="amt hint">brutto</span></div>
+            <div class="ln"><span class="kto">7330</span><span class="desc2">Lkw-Betriebsaufwand</span><span class="amt hint">netto</span></div>
+            <div class="ln"><span class="kto">2500</span><span class="desc2">Vorsteuer <span class="hint">(nur Lkw/E-Pkw)</span></span><span class="amt hint">USt</span></div>
+          </div>
+          <div class="side haben"><div class="ln"><span class="kto">2800</span><span class="desc2">Bank / 2700 Kassa / 3180 Karte</span><span class="amt"></span></div></div>
+        </div>
+      </div>
+      <p class="led-cap">Versicherung &amp; motorbezogene Versicherungssteuer haben ohnehin keine USt.</p>
+
+      <div class="ex">
+        <p class="ex-lbl">Übung</p>
+        <p class="ex-task">Tankrechnung für den <b>Lkw</b>: € 200 + 20 % USt, Barzahlung. Und: Service am <b>Pkw</b> € 300 brutto, per Bank.</p>
+        <button class="reveal">Lösung zeigen</button>
+        <div class="ex-sol" hidden>
+          <div class="led">
+            <div class="led-head"><span class="h-s">Soll</span><span class="h-h">Haben</span></div>
+            <div class="led-body">
+              <div class="side soll">
+                <div class="ln"><span class="kto">7330</span><span class="desc2">Lkw-Betriebsaufwand</span><span class="amt">200,00</span></div>
+                <div class="ln"><span class="kto">2500</span><span class="desc2">Vorsteuer</span><span class="amt">40,00</span></div>
+              </div>
+              <div class="side haben"><div class="ln"><span class="kto">2700</span><span class="desc2">Kassa</span><span class="amt">240,00</span></div></div>
+            </div>
+          </div>
+          <div class="led" style="margin-top:10px;">
+            <div class="led-head"><span class="h-s">Soll</span><span class="h-h">Haben</span></div>
+            <div class="led-body">
+              <div class="side soll"><div class="ln"><span class="kto">7320</span><span class="desc2">Pkw-Betriebsaufwand</span><span class="amt">300,00</span></div></div>
+              <div class="side haben"><div class="ln"><span class="kto">2800</span><span class="desc2">Bank</span><span class="amt">300,00</span></div></div>
+            </div>
+          </div>
+          <p class="why">Lkw → Vorsteuer abziehen (7330 netto). Pkw → keine Vorsteuer, voller Betrag auf 7320.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- T9 -->
+    <section class="sec" id="t9">
+      <p class="sec-eyebrow">Thema 9 von 12</p>
+      <h2>Sonstiges Material</h2>
+      <p class="lead">Verpackungs-, Reinigungs-, Heizmaterial usw. Der Einkauf geht gleich aufs <b>Verbrauchs-Konto</b> (Klasse 5 bzw. 7), am Jahresende wird der Bestand korrigiert.</p>
+      <div class="sub">Einkauf (Beispiel Verpackungsmaterial)</div>
+      <div class="led">
+        <div class="led-head"><span class="h-s">Soll</span><span class="h-h">Haben</span></div>
+        <div class="led-body">
+          <div class="side soll">
+            <div class="ln"><span class="kto">5340</span><span class="desc2">Verpackungsmaterialverbrauch</span><span class="amt hint">netto</span></div>
+            <div class="ln"><span class="kto">2500</span><span class="desc2">Vorsteuer</span><span class="amt hint">USt</span></div>
+          </div>
+          <div class="side haben"><div class="ln"><span class="kto">33..</span><span class="desc2">Lieferant</span><span class="amt hint">brutto</span></div></div>
+        </div>
+      </div>
+      <p class="led-cap">Reinigungsmaterial → 5450 · Heizöl → 7240 Heizölverbrauch. Vorratskonten: 1340 / 1360.</p>
+
+      <div class="merke"><span class="tag">Jahresende</span> Bestand vergleichen:<br>
+        <b>Endbestand größer</b> (Vermehrung): 1340 Vorrat / 5340 Verbrauch.<br>
+        <b>Endbestand kleiner</b> (Verminderung): 5340 Verbrauch / 1340 Vorrat.</div>
+
+      <div class="ex">
+        <p class="ex-lbl">Übung</p>
+        <p class="ex-task">Am 31.12. ist der <b>Endbestand an Verpackungsmaterial um € 540 höher</b> als der Anfangsbestand.</p>
+        <button class="reveal">Lösung zeigen</button>
+        <div class="ex-sol" hidden>
+          <div class="led">
+            <div class="led-head"><span class="h-s">Soll</span><span class="h-h">Haben</span></div>
+            <div class="led-body">
+              <div class="side soll"><div class="ln"><span class="kto">1340</span><span class="desc2">Vorrat Verpackungsmaterial</span><span class="amt">540,00</span></div></div>
+              <div class="side haben"><div class="ln"><span class="kto">5340</span><span class="desc2">Verpackungsmaterialverbrauch</span><span class="amt">540,00</span></div></div>
+            </div>
+          </div>
+          <p class="why">Mehr auf Lager = es wurde weniger verbraucht → der Aufwand (5340) wird kleiner, der Vorrat (1340) wird größer.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- T10 -->
+    <section class="sec" id="t10">
+      <p class="sec-eyebrow">Thema 10 von 12</p>
+      <h2>Erzeugungsbetrieb</h2>
+      <p class="lead">Eine Fabrik bucht anders als ein Händler.</p>
+      <div class="merke"><span class="tag">Der Unterschied</span> Kein HW-Einsatz / HW-Erlöse! Stattdessen: <b>Rohstoffe</b> (5100), <b>Hilfsstoffe</b> (5300), <b>Betriebsstoffe/Schmiermittel</b> (5410) — und verkauft werden <b>Fertigerzeugnisse</b> (4100).</div>
+
+      <div class="sub">Einkauf von Stoffen</div>
+      <div class="led">
+        <div class="led-head"><span class="h-s">Soll</span><span class="h-h">Haben</span></div>
+        <div class="led-body">
+          <div class="side soll">
+            <div class="ln"><span class="kto">5100</span><span class="desc2">Rohstoffverbrauch</span><span class="amt hint">netto</span></div>
+            <div class="ln"><span class="kto">2500</span><span class="desc2">Vorsteuer</span><span class="amt hint">USt</span></div>
+          </div>
+          <div class="side haben"><div class="ln"><span class="kto">33..</span><span class="desc2">Lieferant</span><span class="amt hint">brutto</span></div></div>
+        </div>
+      </div>
+
+      <div class="sub">Verkauf von Fertigerzeugnissen</div>
+      <div class="led">
+        <div class="led-head"><span class="h-s">Soll</span><span class="h-h">Haben</span></div>
+        <div class="led-body">
+          <div class="side soll"><div class="ln"><span class="kto">20..</span><span class="desc2">Kunde / 2700 Kassa</span><span class="amt hint">brutto</span></div></div>
+          <div class="side haben">
+            <div class="ln"><span class="kto">4100</span><span class="desc2">Fertigerzeugniserlöse</span><span class="amt hint">netto</span></div>
+            <div class="ln"><span class="kto">3500</span><span class="desc2">Umsatzsteuer</span><span class="amt hint">USt</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ex">
+        <p class="ex-lbl">Übung</p>
+        <p class="ex-task">Einkauf von <b>Hilfsstoffen</b> um € 3.026 + 20 % USt auf Ziel (Lieferant 33410).</p>
+        <button class="reveal">Lösung zeigen</button>
+        <div class="ex-sol" hidden>
+          <div class="led">
+            <div class="led-head"><span class="h-s">Soll</span><span class="h-h">Haben</span></div>
+            <div class="led-body">
+              <div class="side soll">
+                <div class="ln"><span class="kto">5300</span><span class="desc2">Hilfsstoffverbrauch</span><span class="amt">3.026,00</span></div>
+                <div class="ln"><span class="kto">2500</span><span class="desc2">Vorsteuer</span><span class="amt">605,20</span></div>
+              </div>
+              <div class="side haben"><div class="ln"><span class="kto">33410</span><span class="desc2">Muhr OG</span><span class="amt">3.631,20</span></div></div>
+            </div>
+          </div>
+          <p class="why">Gleiches Muster wie Rohstoffe, nur anderes Verbrauchskonto: Hilfsstoffe = 5300.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- T11 -->
+    <section class="sec" id="t11">
+      <p class="sec-eyebrow">Thema 11 von 12 · der große Brocken</p>
+      <h2>Auslandsgeschäfte</h2>
+      <p class="lead">EU oder Drittland? Das entscheidet alles. <b>EU = „ig.“</b> (innergemeinschaftlich), <b>Drittland (Nicht-EU) = Import/Export</b>. Eure letzten Schulübungen drehten sich fast nur darum — das kommt sicher.</p>
+
+      <div class="sub">a) ig. Lieferung — Verkauf an EU-Unternehmer (gültige UID) = steuerfrei</div>
+      <div class="led">
+        <div class="led-head"><span class="h-s">Soll</span><span class="h-h">Haben</span></div>
+        <div class="led-body">
+          <div class="side soll"><div class="ln"><span class="kto">20..</span><span class="desc2">Kunde</span><span class="amt hint">Betrag</span></div></div>
+          <div class="side haben"><div class="ln"><span class="kto">4010</span><span class="desc2">Erlöse aus ig. Lieferungen</span><span class="amt hint">keine USt!</span></div></div>
+        </div>
+      </div>
+      <p class="led-cap">Skonto dazu: 4415 Kundenskonti aus ig. Lieferungen. Fracht durch Spedition: 7300 + 2500 / 33..</p>
+
+      <div class="sub">b) ig. Erwerb — Einkauf von EU-Unternehmer</div>
+      <div class="led">
+        <div class="led-head"><span class="h-s">Soll</span><span class="h-h">Haben</span></div>
+        <div class="led-body">
+          <div class="side soll">
+            <div class="ln"><span class="kto">5000</span><span class="desc2">Handelswareneinsatz</span><span class="amt hint">netto</span></div>
+            <div class="ln"><span class="kto">2510</span><span class="desc2">Vorsteuer aus ig. Erwerb</span><span class="amt hint">USt</span></div>
+          </div>
+          <div class="side haben">
+            <div class="ln"><span class="kto">33..</span><span class="desc2">Lieferant</span><span class="amt hint">netto</span></div>
+            <div class="ln"><span class="kto">3510</span><span class="desc2">Erwerbsteuer (USt ig. Erwerb)</span><span class="amt hint">USt</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="merke"><span class="tag">ig.-Erwerb-Trick</span> <b>2510 und 3510 sind exakt gleich groß und heben sich auf.</b> Es fließt keine USt — beides steht nur „in den Büchern“. Der Lieferant bekommt nur den Nettobetrag.</div>
+
+      <div class="sub">c) Drittland: Export = steuerfrei · Import = mit EUSt</div>
+      <ul class="clean">
+        <li><b>Export</b> (Verkauf ins Drittland): 20.. / <b>4015 Exporterlöse</b> — keine USt. Skonto: 4416 Kundenskonti Export. Fracht: 7301 Ausgangsfrachten 0 %.</li>
+        <li><b>Import</b> (Einkauf aus Drittland): Ware auf 5000 (Zoll erhöht den Einstandspreis); die <b>Einfuhrumsatzsteuer (EUSt)</b> ist abziehbar → 2500 Vorsteuer.</li>
+      </ul>
+
+      <div class="sub">d) Fremdwährung &amp; Kursdifferenz</div>
+      <div class="merke"><span class="tag">2 Kurse</span> Stehen zwei Kurse da: für die <b>Ausgangsrechnung</b> (du verkaufst, Kunde) den <b>höheren</b> Kurs, für die <b>Eingangsrechnung</b> (du kaufst, Lieferant) den <b>niedrigeren</b>. Umrechnen in Euro mit dem Tageskurs.</div>
+      <div class="merke"><span class="tag">Bei der Zahlung</span> Zahltag-Kurs ≠ Rechnungs-Kurs → Differenz. <b>Kursgewinn → 4840 Fremdwährungskursgewinne</b> (Haben/Ertrag). <b>Kursverlust → 7815 Fremdwährungskursverluste</b> (Soll/Aufwand).</div>
+
+      <div class="ex">
+        <p class="ex-lbl">Übung · ig. Erwerb</p>
+        <p class="ex-task">Einkauf von Maschinen bei einem <b>EU-Lieferanten</b> (33516): Warenwert <b>€ 19.525,91</b>, 20 % ig. Erwerb.</p>
+        <button class="reveal">Lösung zeigen</button>
+        <div class="ex-sol" hidden>
+          <div class="led">
+            <div class="led-head"><span class="h-s">Soll</span><span class="h-h">Haben</span></div>
+            <div class="led-body">
+              <div class="side soll">
+                <div class="ln"><span class="kto">5000</span><span class="desc2">Handelswareneinsatz</span><span class="amt">19.525,91</span></div>
+                <div class="ln"><span class="kto">2510</span><span class="desc2">Vorsteuer ig. Erwerb</span><span class="amt">3.905,18</span></div>
+              </div>
+              <div class="side haben">
+                <div class="ln"><span class="kto">33516</span><span class="desc2">Ingemar Verkerk</span><span class="amt">19.525,91</span></div>
+                <div class="ln"><span class="kto">3510</span><span class="desc2">Erwerbsteuer</span><span class="amt">3.905,18</span></div>
+              </div>
+            </div>
+          </div>
+          <p class="why">19.525,91 × 20 % = 3.905,18. Vorsteuer (2510) und Erwerbsteuer (3510) gleich hoch → keine Zahlung ans Finanzamt. Lieferant kriegt nur den Nettowert.</p>
+        </div>
+      </div>
+
+      <div class="ex">
+        <p class="ex-lbl">Übung · Export steuerfrei</p>
+        <p class="ex-task">Die Firma verkauft an P. Kronstet in <b>Oslo (Norwegen, Drittland)</b>. Rechnung umgerechnet <b>€ 7.180,52</b>.</p>
+        <button class="reveal">Lösung zeigen</button>
+        <div class="ex-sol" hidden>
+          <div class="led">
+            <div class="led-head"><span class="h-s">Soll</span><span class="h-h">Haben</span></div>
+            <div class="led-body">
+              <div class="side soll"><div class="ln"><span class="kto">20426</span><span class="desc2">P. Kronstet</span><span class="amt">7.180,52</span></div></div>
+              <div class="side haben"><div class="ln"><span class="kto">4015</span><span class="desc2">Exporterlöse</span><span class="amt">7.180,52</span></div></div>
+            </div>
+          </div>
+          <p class="why">Drittland-Export = steuerfrei → keine USt-Zeile. Würde der Kunde später mehr Euro überweisen als hier gebucht, kommt ein Kursgewinn (4840) dazu.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- T12 -->
+    <section class="sec" id="t12">
+      <p class="sec-eyebrow">Thema 12 von 12</p>
+      <h2>Gehaltsabrechnung</h2>
+      <p class="lead">Die ganze Rechnung steht ausführlich in deinem anderen Heft. Hier das Gerüst und die Verbuchung — die zählt im Test.</p>
+      <div class="merke"><span class="tag">Das Schema</span>
+        Brutto (Gehalt + Überstunden &amp; Zuschläge) <b>−</b> SVS (Brutto × 18,07 %) <b>−</b> Lohnsteuer (eigene Nebenrechnung) <b>−</b> Gewerkschaft / Akonto <b>=</b> <b>Auszahlung</b>.</div>
+
+      <div class="sub">Verbuchung der Gehaltsabrechnung — wie eine Torte aufteilen</div>
+      <div class="led">
+        <div class="led-head"><span class="h-s">Soll</span><span class="h-h">Haben</span></div>
+        <div class="led-body">
+          <div class="side soll"><div class="ln"><span class="kto">6000</span><span class="desc2">Gehalt / Löhne</span><span class="amt hint">Brutto</span></div></div>
+          <div class="side haben">
+            <div class="ln"><span class="kto">3600</span><span class="desc2">Verb. ÖGK (SV)</span><span class="amt hint">SVS</span></div>
+            <div class="ln"><span class="kto">3540</span><span class="desc2">Verb. Finanzamt</span><span class="amt hint">Lohnsteuer</span></div>
+            <div class="ln"><span class="kto">3700</span><span class="desc2">Verb. Gewerkschaft</span><span class="amt hint">Beitrag</span></div>
+            <div class="ln"><span class="kto">3850</span><span class="desc2">Verb. Mitarbeiter</span><span class="amt hint">Auszahlung</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="merke"><span class="tag">Kontrolle</span> Das Brutto im Soll = alle vier Haben-Beträge zusammen. Geht das auf, hast du richtig gerechnet.</div>
+
+      <div class="ex">
+        <p class="ex-lbl">Übung</p>
+        <p class="ex-task">Brutto <b>4.676,87</b>, SVS <b>845,11</b>, Lohnsteuer <b>323,94</b>, Gewerkschaft <b>38,00</b>. Verbuche die Abrechnung.</p>
+        <button class="reveal">Lösung zeigen</button>
+        <div class="ex-sol" hidden>
+          <div class="led">
+            <div class="led-head"><span class="h-s">Soll</span><span class="h-h">Haben</span></div>
+            <div class="led-body">
+              <div class="side soll"><div class="ln"><span class="kto">6000</span><span class="desc2">Gehalt</span><span class="amt">4.676,87</span></div></div>
+              <div class="side haben">
+                <div class="ln"><span class="kto">3600</span><span class="desc2">Verb. ÖGK</span><span class="amt">845,11</span></div>
+                <div class="ln"><span class="kto">3540</span><span class="desc2">Verb. Finanzamt</span><span class="amt">323,94</span></div>
+                <div class="ln"><span class="kto">3700</span><span class="desc2">Verb. Gewerkschaft</span><span class="amt">38,00</span></div>
+                <div class="ln"><span class="kto">3850</span><span class="desc2">Verb. Mitarbeiter</span><span class="amt">3.469,82</span></div>
+              </div>
+            </div>
+          </div>
+          <p class="why">Auszahlung = 4.676,87 − 845,11 − 323,94 − 38 = 3.469,82. Haben-Summe = 4.676,87 = Soll. ✓</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- KONTEN -->
+    <section class="sec" id="konten">
+      <p class="sec-eyebrow">Nachschlagen</p>
+      <h2>Konten-Spickzettel</h2>
+      <p class="lead">Alle Konten aus euren Übungen. Tipp ein Stichwort oder eine Nummer zum Filtern.</p>
+      <input class="filter" id="kfilter" type="text" placeholder="z. B. Vorsteuer, Pkw, 4010 …" aria-label="Konten filtern">
+      <table class="ktab" id="ktab">
+        <thead><tr><th>Konto</th><th>Bezeichnung</th></tr></thead>
+        <tbody>
+          <tr class="grp"><td colspan="2">Umsatzsteuer &amp; Geld</td></tr>
+          <tr><td class="kn">2500</td><td>Vorsteuer (Einkauf · Soll)</td></tr>
+          <tr><td class="kn">2510</td><td>Vorsteuer aus ig. Erwerb</td></tr>
+          <tr><td class="kn">3500</td><td>Umsatzsteuer (Verkauf · Haben)</td></tr>
+          <tr><td class="kn">3510</td><td>Erwerbsteuer (USt aus ig. Erwerb)</td></tr>
+          <tr><td class="kn">3520</td><td>Umsatzsteuer-Zahllast</td></tr>
+          <tr><td class="kn">3540</td><td>Verbindlichkeiten Finanzamt (LSt, KU 4. Q.)</td></tr>
+          <tr><td class="kn">2700 · 2800</td><td>Kassa · Bank</td></tr>
+          <tr><td class="kn">2870</td><td>Barverkehr mit Banken (Geld Kassa↔Bank)</td></tr>
+          <tr><td class="kn">20.. · 33..</td><td>Kundenkonto (Forderung) · Lieferantenkonto (Schuld)</td></tr>
+          <tr><td class="kn">3180 · 3190</td><td>Verb. Kreditkartenunternehmen · Verb. Debitkarten</td></tr>
+
+          <tr class="grp"><td colspan="2">Waren &amp; Erzeugung</td></tr>
+          <tr><td class="kn">5000 · 4000</td><td>HW-Einsatz · HW-Erlöse — 4000 auch bei Warenrücksendung vom Kunden</td></tr>
+          <tr><td class="kn">4400</td><td>Erlösberichtigungen / Kundenskonti — Preisnachlass &amp; Skonto (Ware bleibt!)</td></tr>
+          <tr><td class="kn">5800</td><td>Lieferskonti (Inland)</td></tr>
+          <tr><td class="kn">5100 · 5300 · 5410</td><td>Rohstoff- · Hilfsstoff- · Schmiermittelverbrauch</td></tr>
+          <tr><td class="kn">1100</td><td>Rohstoffvorrat</td></tr>
+          <tr><td class="kn">4100 · 4101</td><td>Fertigerzeugniserlöse 20 % · 10 %</td></tr>
+
+          <tr class="grp"><td colspan="2">Material &amp; Anlagen</td></tr>
+          <tr><td class="kn">5340 · 1340</td><td>Verpackungsmaterialverbrauch · Vorrat</td></tr>
+          <tr><td class="kn">5450</td><td>Reinigungsmaterialverbrauch</td></tr>
+          <tr><td class="kn">7240 · 1360</td><td>Heizölverbrauch · Vorrat Heizöl</td></tr>
+          <tr><td class="kn">0400 · 0600 · 0620</td><td>Maschinen · Betriebs-Gesch.ausst. · EDV</td></tr>
+          <tr><td class="kn">0630 · 0640</td><td>Pkw und Kombis · Lkw</td></tr>
+          <tr><td class="kn">7060</td><td>Abschreibungen geringwertige WG (GWG)</td></tr>
+
+          <tr class="grp"><td colspan="2">Aufwand &amp; Ertrag</td></tr>
+          <tr><td class="kn">7300 · 7301 · 7310</td><td>Ausgangsfrachten · Ausgangsfr. 0 % (Export) · Paketgebühren</td></tr>
+          <tr><td class="kn">7320 · 7330</td><td>Pkw-/Kombi-Betriebsaufwand · Lkw-Betriebsaufwand</td></tr>
+          <tr><td class="kn">7100 · 7780</td><td>Grundsteuer · Kammerumlage</td></tr>
+          <tr><td class="kn">7790</td><td>Spesen des Geldverkehrs (Bankspesen)</td></tr>
+          <tr><td class="kn">8050 · 8310</td><td>Zinsenerträge Bankguthaben · Zinsenaufwand Bankkredite</td></tr>
+          <tr><td class="kn">8055 · 8320</td><td>Verzugszinsenerträge · Verzugszinsenaufwand</td></tr>
+          <tr><td class="kn">4890 · 8321</td><td>Mahnspesenvergütungen · Mahnspesen</td></tr>
+
+          <tr class="grp"><td colspan="2">Ausland &amp; Fremdwährung</td></tr>
+          <tr><td class="kn">4010 · 4415</td><td>Erlöse aus ig. Lieferungen · Kundenskonti ig.</td></tr>
+          <tr><td class="kn">4015 · 4416</td><td>Exporterlöse · Kundenskonti Export</td></tr>
+          <tr><td class="kn">4840 · 7815</td><td>Fremdwährungskursgewinne · Fremdwährungskursverluste</td></tr>
+
+          <tr class="grp"><td colspan="2">Privat &amp; Personal</td></tr>
+          <tr><td class="kn">9600 · 9610</td><td>Privat · Privatsteuern</td></tr>
+          <tr><td class="kn">4900</td><td>Eigenverbrauch (Privatentnahme Waren)</td></tr>
+          <tr><td class="kn">6000</td><td>Gehalt / Löhne</td></tr>
+          <tr><td class="kn">3600 · 3700 · 3850</td><td>Verb. ÖGK · Verb. Gewerkschaft · Verb. Mitarbeiter</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- FALLEN -->
+    <section class="sec" id="fallen">
+      <p class="sec-eyebrow">Vor dem Abgeben checken</p>
+      <h2>Die 9 Stolperfallen</h2>
+      <ul class="clean">
+        <li><b>Pkw/Kombi = kein Vorsteuerabzug</b> — beim Kauf (0630) UND bei den Betriebskosten (7320). Nur Elektro-Pkw &amp; Lkw mit Vorsteuer.</li>
+        <li><b>Bezugskosten</b> gehen auf 5000 (erhöhen den Einstandspreis), <b>Versandkosten</b> auf 7300. Export-Fracht 7301 = 0 %.</li>
+        <li><b>Sofortrabatt</b> wird NICHT gebucht — nur der nachträgliche (Gutschrift).</li>
+        <li><b>4000 ↔ 4400:</b> Ware kommt zurück → <b>4000</b> HW-Erlöse. Ware bleibt (nur Nachlass/Skonto) → <b>4400</b> Erlösberichtigungen.</li>
+        <li><b>ig. Lieferung &amp; Export = steuerfrei</b> (keine USt). Beim <b>ig. Erwerb</b> heben sich 2510 &amp; 3510 auf.</li>
+        <li><b>Skonto</b> mindert Warenwert <b>und</b> Steuer — die Steuerkorrektur nie vergessen.</li>
+        <li><b>Mahnspesen &amp; Verzugszinsen</b> haben keine USt.</li>
+        <li><b>Privatsteuern</b> (Einkommensteuer, KESt) → 9600 Privat. <b>Betriebssteuern</b> (Grundsteuer, KU) → Aufwand.</li>
+        <li><b>Soll = Haben</b> — jede Buchung muss aufgehen. Immer die Kontrollsumme prüfen.</li>
+      </ul>
+      <p class="endnote">Geh es einmal von oben durch, deck bei jeder Übung erst selbst die Lösung ab — dann sitzt es. <b>Du holst dir die Eins.</b> 💪</p>
+    </section>
+
+  </main>
+</div>
+
+<script>
+  // Lösung zeigen / verbergen
+  document.querySelectorAll('.reveal').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var sol = btn.parentElement.querySelector('.ex-sol');
+      var open = sol.hasAttribute('hidden');
+      if(open){ sol.removeAttribute('hidden'); btn.textContent='Lösung verbergen'; }
+      else { sol.setAttribute('hidden',''); btn.textContent='Lösung zeigen'; }
+    });
+  });
+
+  // Aktiver Nav-Punkt beim Scrollen
+  var navlinks = Array.prototype.slice.call(document.querySelectorAll('.nav a'));
+  var map = {};
+  navlinks.forEach(function(a){ map[a.getAttribute('href').slice(1)] = a; });
+  if('IntersectionObserver' in window){
+    var spy = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){
+          navlinks.forEach(function(a){ a.classList.remove('active'); });
+          var a = map[e.target.id];
+          if(a){
+            a.classList.add('active');
+            // mobile: aktiven Chip in Sicht scrollen
+            if(window.matchMedia('(max-width:860px)').matches){
+              a.scrollIntoView({inline:'center', block:'nearest'});
+            }
+          }
+        }
+      });
+    }, {rootMargin:'-45% 0px -50% 0px'});
+    document.querySelectorAll('section[id]').forEach(function(s){ spy.observe(s); });
+  }
+
+  // Scroll-Reveal der Karten
+  if('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    var reveal = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); reveal.unobserve(e.target); } });
+    }, {rootMargin:'0px 0px -8% 0px', threshold:0.06});
+    document.querySelectorAll('.sec').forEach(function(s){ reveal.observe(s); });
+  } else {
+    document.querySelectorAll('.sec').forEach(function(s){ s.classList.add('in'); });
+  }
+
+  // Konten-Filter
+  var f = document.getElementById('kfilter');
+  if(f){
+    f.addEventListener('input', function(){
+      var q = f.value.trim().toLowerCase();
+      var rows = document.querySelectorAll('#ktab tbody tr');
+      var lastGrp = null, grpHasMatch = false;
+      rows.forEach(function(r){
+        if(r.classList.contains('grp')){
+          if(lastGrp){ lastGrp.style.display = grpHasMatch ? '' : 'none'; }
+          lastGrp = r; grpHasMatch = false;
+          return;
+        }
+        var hit = r.textContent.toLowerCase().indexOf(q) !== -1;
+        r.style.display = hit ? '' : 'none';
+        if(hit) grpHasMatch = true;
+      });
+      if(lastGrp){ lastGrp.style.display = grpHasMatch ? '' : 'none'; }
+    });
+  }
+</script>
+</body>
+</html>
